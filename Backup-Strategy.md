@@ -29,21 +29,21 @@ For any ZFS volumes mounted to LXCs, update their backup flag:
 Deploy the custom ZFS backup script on your proxmox host:
 1. Save the script `/usr/local/bin/zfs_backups/`
    ```bash
-   sudo mkdir -p /usr/local/bin/zfs_backups/
-   sudo nvim /usr/local/bin/zfs_backups/zfs_backup.sh
+   mkdir -p /usr/local/bin/zfs_backups/
+   nvim /usr/local/bin/zfs_backups/zfs_backup.sh
    ```
 
 2. Create a configuration file in the same directory:
    ```bash
-   sudo nvim /usr/local/bin/zfs_backups/zfs_backup.yml
+   nvim /usr/local/bin/zfs_backups/zfs_backup.yml
    # See the sample configuration below
    ```
 
 3. Create SMB credentials file (if needed):
    ```bash
-   sudo touch /root/.smbcreds
-   sudo chmod 600 /root/.smbcreds
-   sudo nvim /root/.smbcreds
+   touch /root/.smbcreds
+   chmod 600 /root/.smbcreds
+   nvim /root/.smbcreds
    # Add your credentials:
    # username=your_username
    # password=your_password
@@ -51,9 +51,9 @@ Deploy the custom ZFS backup script on your proxmox host:
 
 4. Schedule the script (See [crontab guru](https://crontab.guru/)):
    ```bash
-   sudo crontab -e
+   crontab -e
    # For daily backups at 7AM:
-   0 7 * * * /usr/local/bin/zfs_backup.sh
+   0 7 * * * /usr/local/bin/zfs_backups/zfs_backup.sh
    ```
 
 ### Sample Configuration File
