@@ -30,12 +30,12 @@ Deploy the custom ZFS backup script on your proxmox host:
 1. Save the script `/usr/local/bin/zfs_backups/`
    ```bash
    mkdir -p /usr/local/bin/zfs_backups/
-   nvim /usr/local/bin/zfs_backups/zfs_backup.sh
+   nvim /usr/local/bin/zfs_backups/zfs_backups.sh
    ```
 
 2. Create a configuration file in the same directory:
    ```bash
-   nvim /usr/local/bin/zfs_backups/zfs_backup.yml
+   nvim /usr/local/bin/zfs_backups/zfs_backups.yml
    # See the sample configuration below
    ```
 
@@ -53,7 +53,7 @@ Deploy the custom ZFS backup script on your proxmox host:
    ```bash
    crontab -e
    # For daily backups at 7AM:
-   0 7 * * * /usr/local/bin/zfs_backups/zfs_backup.sh
+   0 7 * * * /usr/local/bin/zfs_backups/zfs_backups.sh
    ```
 
 ### Sample Configuration File
@@ -65,7 +65,7 @@ creds_file: "/root/.smbcreds"
 # Default retention for backups (if not specified in schedule)
 retention: 5
 # Log file location
-log_file: "/var/log/zfs-backup.log"
+log_file: "/var/log/zfs-backups.log"
 # Whether to export logs to backup location
 export_logs: true
 # Number of log files to keep
