@@ -38,6 +38,7 @@ stow ohmyposh
 stow zsh
 sudo dnf -y install neovim zsh unzip
 curl -s https://ohmyposh.dev/install.sh | bash -s
+chsh -s $(which zsh)
 zsh
 ```
 
@@ -50,6 +51,7 @@ zsh
   - ZSH shell configuration
 - Installs the required applications
 - Sets up Oh My Posh prompt
+- Set ZSH shell as default
 - Launches the ZSH shell
 
 ## 📋 Additional LXC Types
