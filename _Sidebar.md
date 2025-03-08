@@ -7,4 +7,5 @@
 * [🔐 Caddy Proxy](./Caddy-Proxy)
 * [🌐 Network Setup](./Network-Setup)
 * [🐳 Docker Environment](./Docker-Environment)
+* [📷 Immich Setup](./Immich-Setup)
 * [💾 Backup Strategy](./Backup-Strategy)
