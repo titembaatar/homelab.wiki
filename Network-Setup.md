@@ -62,9 +62,25 @@ To enhance blocking capabilities:
 
 #### Configuring Clients
 Set your Pi-hole as the DNS server for:
-- Your router (preferred method)
+- Your router (if you want pihole on your local network)
 - Individual devices
 - Your Tailscale network (as mentioned in the Tailscale section)
+
+### Configuring DNS for Caddy Services
+To ensure your Caddy-proxied services are accessible through Tailscale:
+
+1. In the Pi-hole admin panel, go to "Local DNS" → "CNAME Records"
+2. Add a wildcard entry for your domain:
+   - Domain: `*.yourdomain.com`
+   - Target Domain: `yourdomain.com`
+   - TTL: `300` (5 minutes for testing, increase to `3600` later)
+3. Then add an A record for the target domain:
+   - Go to "Local DNS" → "DNS Records"
+   - Add: `yourdomain.com` pointing to your Caddy LXC IP (e.g., `10.0.0.101`)
+
+This configuration ensures that any subdomain of your domain (like `service.yourdomain.com`) will resolve to your Caddy reverse proxy, which will then direct traffic to the appropriate service based on your Caddyfile configuration.
+
+For individual services that aren't part of your main domain, you can add specific A records as needed.
 
 ### Performance Optimization
 For best performance:
@@ -105,3 +121,9 @@ These settings allow the container to route traffic between networks, which is e
    - Check if upstream DNS is working: `dig @1.1.1.1 google.com`
    - Restart Pi-hole: `sudo systemctl restart pihole-FTL`
    - Check Pi-hole logs: `sudo pihole -t`
+
+4. **Caddy Services Not Accessible via Tailscale**
+   - Verify CNAME and A records in Pi-hole
+   - Check if wildcards are properly configured
+   - Test resolution: `nslookup service.yourdomain.com`
+   - Ensure Caddy is properly configured and running

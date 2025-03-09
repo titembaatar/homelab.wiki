@@ -145,6 +145,22 @@ To permanently mount Samba shares on Linux:
    sudo mount -a
    ```
 
+### Mounting Shares to LXC Containers
+For easier mounting of SMB shares to LXC containers, use the provided helper script:
+
+```bash
+# Run on the PVE host
+./scripts/lxc_samba/lxc_cifs_share.sh
+```
+
+This automated script will:
+1. Configure the LXC with proper groups and permissions
+2. Create mount points on the Proxmox host
+3. Set up fstab entries with appropriate options
+4. Add bind mounts to the LXC configuration
+
+For more details on this process, see the [LXC Setup - Using SMB Shares with LXCs](./LXC-Setup#using-smb-shares-with-lxcs) section.
+
 ## 🛠️ Troubleshooting
 ### Common Issues
 1. **Permission Denied Errors**
@@ -171,3 +187,8 @@ To permanently mount Samba shares on Linux:
    - Check network connectivity
    - Verify hostname resolution is working
    - Try connecting by IP address instead of hostname
+
+5. **LXC Mount Issues**
+   - Check if the share is properly mounted on the Proxmox host first
+   - Verify bind mount configuration in the LXC config
+   - Inspect permissions on both the host mount and LXC mount point

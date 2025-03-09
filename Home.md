@@ -1,30 +1,44 @@
 # 🏠 Homelab Wiki
 Welcome to the documentation wiki for my homelab setup. This wiki provides detailed explanations and instructions for setting up and maintaining various components of the homelab infrastructure.
 
-## 📚 Wiki Contents
-
-### Core Infrastructure
-- [LXC Setup](./LXC-Setup) - Basic setup for LXC containers
-- [Samba Shares](./Samba-Shares) - File sharing configuration
-- [Docker Environment](./Docker-Environment) - Container management
-- [Caddy Proxy](./Caddy-Proxy) - Reverse proxy configuration
+## 🧩 Infrastructure Components
+### 🛠️ Core Setup
+- [LXC Setup](./LXC-Setup) - Container creation and base configuration
+- [Samba Shares](./Samba-Shares) - Network file sharing configuration
+- [Caddy Proxy](./Caddy-Proxy) - Reverse proxy for secure service access
 - [Network Setup](./Network-Setup) - Tailscale VPN and Pi-hole DNS
+
+### 🔄 Services & Applications
+- [Docker Environment](./Docker-Environment) - Container management system
+- [Immich Setup](./Immich-Setup) - Self-hosted photo and video backup solution
+
+### 🔒 Maintenance & Security
 - [Backup Strategy](./Backup-Strategy) - ZFS and LXC backup procedures
 
-### Scripts Reference
-The repository contains several automation scripts to make deployment easier:
-- `add_container.sh` - Adds new Docker containers with proper configuration
-- `caddy/add_app.sh` - Configures Caddy reverse proxy for applications
-- `caddy/install.sh` - Sets up the Caddy reverse proxy LXC
-- `network/install.sh` - Configures networking components
-- `backups/zfs_backup.sh` - Handles ZFS snapshot backup procedures
+## ⚙️ Automation Scripts
+The repository contains several helper scripts to make deployment easier:
 
-## 🛠️ Getting Started
-If you're setting up a new homelab environment using this repository:
+| Script | Purpose |
+|--------|---------|
+| `add_container.sh` | Streamlines Docker container deployment |
+| `caddy/add_app.sh` | Add Caddy reverse proxy entries |
+| `caddy/install.sh` | Install the Caddy reverse proxy LXC |
+| `network/install.sh` | Install Tailscale and Pi-hole LXC |
+| `lxc_samba/lxc_cifs_share.sh` | Mount SMB/CIFS shares to LXC containers |
+| `backups/zfs_backup.sh` | Handles ZFS snapshot backups |
 
-1. Start with the [LXC Setup](./LXC-Setup) guide
-2. Configure [Samba Shares](./Samba-Shares.md) to access your ZFS pools
-3. Configure [Caddy Proxy](./Caddy-Proxy) for reverse proxy
-4. Configure [Network Setup](./Network-Setup) for Tailscale and PiHole
-5. Set up [Docker Environment](./Docker-Environment) for applications
-6. Implement [Backup Strategy](./Backup-Strategy) for data protection
+## 🚀 Deployment Workflow
+For setting up a new homelab environment using this repository, follow this recommended sequence:
+
+1. **Base Infrastructure**
+   - Set up LXC containers following the [LXC Setup](./LXC-Setup) guide
+   - Set up [Samba Shares](./Samba-Shares) for file access
+   - Set up [Caddy Proxy](./Caddy-Proxy) for reverse proxy
+   - Configure networking with [Network Setup](./Network-Setup)
+
+2. **Service Deployment**
+   - Configure the [Docker Environment](./Docker-Environment) for applications
+   - Deploy specific applications like [Immich](./Immich-Setup)
+
+3. **Maintenance & Security**
+   - Implement the [Backup Strategy](./Backup-Strategy) for data protection

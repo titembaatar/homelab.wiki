@@ -32,7 +32,7 @@ This network allows containers to communicate with your proxy while keeping them
 
 ## 🛠️ Container Management Tools
 ### Lazydocker
-Lazydocker provides a terminal UI for managing Docker containers:
+Lazydocker provides a TUI for managing Docker containers:
 ```bash
 curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash
 ```
@@ -62,7 +62,7 @@ The `add_container.sh` script automates container setup and integration with you
 1. Creates directory structure for your container
 2. Generates container configuration files
 3. Starts the container
-4. Optionally adds it to your Caddy proxy
+4. Optionally adds it to your [Caddy proxy](./Caddy-Proxy)
 
 #### Example Use Case
 To create a new container for Nextcloud:
@@ -78,6 +78,12 @@ To create a new container for Nextcloud:
 
 After completion, you'll have a running Nextcloud instance accessible through your Caddy proxy.
 
+## ⚡ Related Guides
+- For setting up the reverse proxy, see [Caddy Proxy](./Caddy-Proxy)
+- For configuring DNS resolution, see [Network Setup](./Network-Setup)
+- For application-specific setup, like [Immich Setup](./Immich-Setup)
+- For backing up your Docker volumes, see [Backup Strategy](./Backup-Strategy)
+
 ## 🔍 Troubleshooting
 ### Common Issues
 
@@ -88,6 +94,7 @@ After completion, you'll have a running Nextcloud instance accessible through yo
 2. **Network connectivity issues**
    - Ensure the container is on the correct network
    - Check if ports are properly mapped
+   - Verify [Pi-hole DNS configuration](./Network-Setup#configuring-dns-for-caddy-services) if using with Tailscale
 
 3. **Volume mount problems**
    - Verify the directory exists on the host

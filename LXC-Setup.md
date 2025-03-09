@@ -60,6 +60,7 @@ Different LXC types require specific configurations:
 - For **Caddy Reverse Proxy**: See [Caddy Proxy](./Caddy-Proxy)
 - For **Network/DNS**: See [Network Setup](./Network-Setup)
 - For **Docker Containers**: See [Docker Environment](./Docker-Environment)
+- For **Immich Photo**: See [Immich Setup](./Immich-Setup)
 
 ## ⚙️ LXC Configuration Tips
 ### Resource Allocation
@@ -79,11 +80,36 @@ mp0: vault:subvol-100-disk-0,mp=/vault,size=15000G
 mp1: config:subvol-100-disk-0,mp=/config,backup=1,size=256G
 ```
 
+### Using SMB Shares with LXCs
+For mounting SMB/CIFS shares to LXCs, you can use the provided helper script:
+```bash
+# Run on the PVE host
+./scripts/lxc_samba/lxc_cifs_share.sh
+```
+
+This script will:
+1. Create a mount point on the Proxmox host
+2. Add the CIFS share to the host's `/etc/fstab`
+3. Set up the necessary permissions and groups
+4. Add a bind mount to the LXC configuration
+
+The script will prompt you for:
+- Folder name for the mount point
+- Mount point name inside the LXC
+- CIFS hostname or IP
+- SMB share name
+- SMB credentials
+- LXC ID
+- Username within the LXC that needs access
+
 ### Networking
 - Use DHCP for dynamic IP assignment
-- For static IPs, edit the container configuration
+- For static IPs, edit the container configuration, or configure IP assignment via your router/DHCP handler.
 - For a container that needs to act as a network device, add to `/etc/pve/lxc/<lxc-id>.conf`:
   ```
   lxc.cgroup2.devices.allow: c 10:200 rwm
   lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file
   ```
+
+### Backup Configuration
+Make sure to include your LXCs in your backup strategy as described in the [Backup Strategy](./Backup-Strategy) guide.

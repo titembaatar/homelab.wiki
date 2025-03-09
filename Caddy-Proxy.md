@@ -7,6 +7,7 @@ Before setting up Caddy:
 2. Create a Cloudflare API token with DNS editing permissions
 3. Set up a [Docker environment](./Docker-Environment) on your LXC container
 4. Configure network settings as described in [Network Setup](./Network-Setup)
+5. Configure Pi-hole DNS records for your services (see [Configuring DNS for Caddy Services](./Network-Setup#configuring-dns-for-caddy-services))
 
 ## 🚀 Installation
 ### LXC Container Configuration
@@ -57,7 +58,7 @@ Caddy uses this structure:
 The Caddyfile defines how Caddy handles requests:
 ```
 {
-  email "your-email@example.com"
+  email {env.CF_EMAIL}
   acme_dns cloudflare {env.CF_API_TOKEN}
   acme_ca "https://acme-v02.api.letsencrypt.org/directory"
 }
@@ -123,6 +124,15 @@ The `add_container.sh` script can automatically add your containers to Caddy:
 3. Select the port to expose
 4. The script will SSH to your Caddy host and configure it
 
+## 🌐 DNS Configuration for Tailscale Access
+When using Caddy with Tailscale and Pi-hole, you need to configure DNS records to ensure your services are accessible through the Tailscale network:
+
+1. Set up Pi-hole as the DNS server for your Tailscale network
+2. Configure wildcard domains in Pi-hole to point to your Caddy server
+3. See the detailed steps in [Configuring DNS for Caddy Services](./Network-Setup#configuring-dns-for-caddy-services)
+
+This configuration ensures that requests for your services (like `myapp.yourdomain.com`) are properly resolved to your Caddy server when accessed through Tailscale.
+
 ## 🛠️ Troubleshooting
 ### Common Issues
 1. **Certificate errors**
@@ -137,3 +147,8 @@ The `add_container.sh` script can automatically add your containers to Caddy:
 3. **Changes not taking effect**
    - Make sure you reloaded Caddy after changing Caddyfile
    - Check syntax of your Caddyfile
+
+4. **Services not accessible via Tailscale**
+   - Verify Pi-hole DNS configuration
+   - Check if domain resolves to Caddy IP: `nslookup myapp.yourdomain.com`
+   - Ensure Tailscale is using Pi-hole for DNS
