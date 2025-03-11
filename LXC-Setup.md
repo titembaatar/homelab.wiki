@@ -56,7 +56,7 @@ zsh
 
 ## 📋 Additional LXC Types
 Different LXC types require specific configurations:
-- For **Samba File Sharing**: See [Samba Shares](./Samba-Shares)
+- For **Files Sharing**: See [Files Sharing](./Files-Sharing.md)
 - For **Caddy Reverse Proxy**: See [Caddy Proxy](./Caddy-Proxy)
 - For **Network/DNS**: See [Network Setup](./Network-Setup)
 - For **Docker Containers**: See [Docker Environment](./Docker-Environment)

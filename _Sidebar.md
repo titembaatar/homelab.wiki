@@ -3,7 +3,7 @@
 
 ### Core Setup
 * [🚀 LXC Setup](./LXC-Setup)
-* [📁 Samba Shares](./Samba-Shares)
+* [📁 Files Sharing](./Files-Sharing.md)
 * [🔐 Caddy Proxy](./Caddy-Proxy)
 * [🌐 Network Setup](./Network-Setup)
 

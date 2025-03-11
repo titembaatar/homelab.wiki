@@ -4,7 +4,7 @@ Welcome to the documentation wiki for my homelab setup. This wiki provides detai
 ## 🧩 Infrastructure Components
 ### 🛠️ Core Setup
 - [LXC Setup](./LXC-Setup) - Container creation and base configuration
-- [Samba Shares](./Samba-Shares) - Network file sharing configuration
+- [Files Sharing](./Files-Sharing.md) - Network file sharing configuration
 - [Caddy Proxy](./Caddy-Proxy) - Reverse proxy for secure service access
 - [Network Setup](./Network-Setup) - Tailscale VPN and Pi-hole DNS
 
@@ -32,7 +32,7 @@ For setting up a new homelab environment using this repository, follow this reco
 
 1. **Base Infrastructure**
    - Set up LXC containers following the [LXC Setup](./LXC-Setup) guide
-   - Set up [Samba Shares](./Samba-Shares) for file access
+   - Set up [Files Sharing](./Files-Sharing.md) for file access
    - Set up [Caddy Proxy](./Caddy-Proxy) for reverse proxy
    - Configure networking with [Network Setup](./Network-Setup)
 
