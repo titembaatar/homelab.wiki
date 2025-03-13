@@ -70,37 +70,20 @@ When creating a new LXC in Proxmox:
 - Create a reasonably sized root disk (8-16GB)
 
 ### Mounting Storage
-For mounting external ZFS datasets to LXCs:
-1. In Proxmox UI: Select LXC > Resources > Add > Mount Point
-2. Configure `/etc/pve/lxc/<lxc-id>.conf` and add the ZFS subvol of the `Samba LXC` to ease up access and permissions:
-
-For example:
+For mounting external ZFS datasets to LXCs if the LXC is on the Proxmox node that hosts the ZFS datasets:
+  * Configure `/etc/pve/lxc/<lxc-id>.conf` and add the ZFS datasets:
 ```conf
-mp0: vault:subvol-100-disk-0,mp=/vault,size=15000G
-mp1: config:subvol-100-disk-0,mp=/config,backup=1,size=256G
+mp0: /vault/data,mp=/data,size=15000G
+mp1: /config/config,mp=/config,backup=1,size=256G
 ```
 
-### Using SMB Shares with LXCs
-For mounting SMB/CIFS shares to LXCs, you can use the provided helper script:
-```bash
-# Run on the PVE host
-./scripts/lxc_samba/lxc_cifs_share.sh
+### Mounting NFS or SMB shares
+Mount the shares in the `/etc/fstab` of the Proxmox node, more info in the [Files Sharing section](./Files-Sharing).  
+Then you just need to edit `/etc/pve/lxc/<lxc-id>.conf` and add:
+```conf
+mp0: /mnt/data,mp=/data,size=15000G
+mp1: /mnt/config,mp=/config,backup=1,size=256G
 ```
-
-This script will:
-1. Create a mount point on the Proxmox host
-2. Add the CIFS share to the host's `/etc/fstab`
-3. Set up the necessary permissions and groups
-4. Add a bind mount to the LXC configuration
-
-The script will prompt you for:
-- Folder name for the mount point
-- Mount point name inside the LXC
-- CIFS hostname or IP
-- SMB share name
-- SMB credentials
-- LXC ID
-- Username within the LXC that needs access
 
 ### Networking
 - Use DHCP for dynamic IP assignment

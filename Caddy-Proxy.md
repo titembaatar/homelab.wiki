@@ -38,23 +38,6 @@ During installation, you'll be prompted for:
 - Whether to use Let's Encrypt staging (recommended for testing)
 
 ## ⚙️ Configuration
-### Directory Structure
-Caddy uses this structure:
-```
-/config/homelab/
-├── compose/caddy/
-│   ├── build/
-│   │   └── Dockerfile
-│   ├── docker-compose.yml
-│   ├── Caddyfile
-│   └── .env
-└── volumes/caddy/
-    ├── config/
-    └── data/
-        └── acme/
-```
-
-### Caddyfile Format
 The Caddyfile defines how Caddy handles requests:
 ```
 {

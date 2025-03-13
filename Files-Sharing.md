@@ -1,55 +1,56 @@
 # 📁 Proxmox Host File Sharing Guide
-
 This guide explains how to set up independent ZFS datasets and configure NFS/SMB file sharing directly on your Proxmox host.
 
 ## 📋 Overview
-
 This guide covers:
-1. Create an independent ZFS dataset
+1. Create an independent ZFS datasets
 2. Setting up user and group permissions
 3. Configuring NFS server on Proxmox
 4. Configuring Samba server on Proxmox
 5. Mounting shares on client machines
 
 ## 🚀 ZFS Dataset Setup
-
-### Rename VM Subvolume to Independent Dataset
-
-First, create an independent dataset:
+### Create an Independent Dataset
+You can create as many datasets as you want. I prefer this approach because Proxmox won't link it to a LXC/VM.  
+This allow to not delete all you data by deleting the wrong LXC/VM (yup, it _sadly_ happened...)
 ```bash
-# Rename the subvolume to an independent dataset
 zfs create vault/data
+zfs create vault/db
+zfs create config/config
 ```
+
+> I like to create a dataset for my media files `data`, for databases like immich `db` and `config` for my compose and config files.
+> Plus, make it easy to setup backups on more targeted things (See [Backup Strategy](./Backup-Strategy))
 
 Verify the creation was successful:
 ```bash
 zfs list -r vault
+zfs list -r config
 ```
 
 ### Set Dataset Properties
-
 Set appropriate properties for the dataset:
 ```bash
 # Set compression if not already enabled
 zfs set compression=lz4 vault/data
-
 # Disable atime to improve performance
 zfs set atime=off vault/data
-
+zfs set atime=off vault/db
+zfs set atime=off config/config
 # Set appropriate recordsize for general file sharing
 zfs set recordsize=1M vault/data
+zfs set recordsize=1M vault/db
+zfs set recordsize=1M config/config
 ```
 
 ## 👥 User and Group Setup
-
 ### Create User and Group
-
 Create a group for shared access and a user:
 ```bash
 # Create the user-share group
-groupadd user-share
+groupadd -g 101000 user-share
 
-# Create titem user if it doesn't exist
+# Create user if it doesn't exist
 useradd -m titem
 passwd titem
 
@@ -57,21 +58,24 @@ passwd titem
 usermod -aG user-share,sudo titem
 ```
 
-### Set Directory Permissions
+> We use a gid of `101000` for `user-share` because when pass to a LXC,
+> Proxmox pass the shared directories with the `uid-100000:gid-100000` permissions
+> Resulting in permissions of `1000:1000` on the LXC. You can then create a user/group
+> with a uid and gid of 1000, then in Docker you can set `user: 1000:1000` to avoid
+> any permissions issues.
 
-Set appropriate ownership and permissions on the dataset mountpoint:
+### Set Directory Permissions
+Set appropriate ownership and permissions on the zfs dataset:
 ```bash
-chown -R titem:user-share /vault/data
-chmod -R 775 /vault/data
+chown -R titem:user-share /vault/data /vault/db /config/config
+chmod -R 775 /vault/data /vault/db /config/config
 
 # Set the setgid bit to ensure new files inherit the group
-chmod g+s /vault/data
+chmod g+s /vault/data /vault/db /config/config
 ```
 
 ## 🌐 NFS Server Setup
-
 ### Install NFS Server
-
 Install the necessary NFS server packages:
 ```bash
 apt update
@@ -79,7 +83,6 @@ apt install nfs-kernel-server -y
 ```
 
 ### Configure Exports
-
 Edit the NFS exports file to share your dataset:
 ```bash
 # Open exports file
@@ -102,14 +105,12 @@ exportfs -ra
 ```
 
 ### Start and Enable NFS Service
-
 ```bash
 systemctl enable --now nfs-kernel-server
 systemctl status nfs-kernel-server
 ```
 
 ### Configure Firewall (optionnal)
-
 If you have a firewall enabled, allow NFS traffic:
 ```bash
 iptables -A INPUT -p tcp -s 10.0.0.0/24 --dport 2049 -j ACCEPT
@@ -117,9 +118,7 @@ iptables -A INPUT -p udp -s 10.0.0.0/24 --dport 2049 -j ACCEPT
 ```
 
 ## 📂 Samba (SMB) Server Setup
-
 ### Install Samba
-
 Install Samba server packages:
 ```bash
 apt update
@@ -127,7 +126,6 @@ apt install samba samba-common -y
 ```
 
 ### Configure Samba
-
 Back up the original configuration:
 ```bash
 cp /etc/samba/smb.conf /etc/samba/smb.conf.backup
@@ -160,10 +158,25 @@ Add the following configuration:
     create mask = 0775
     directory mask = 0775
     valid users = @user-share
+
+[DB]
+    path = /vault/db
+    browseable = yes
+    writable = yes
+    create mask = 0775
+    directory mask = 0775
+    valid users = @user-share
+
+[Config]
+    path = /config/config
+    browseable = yes
+    writable = yes
+    create mask = 0775
+    directory mask = 0775
+    valid users = @user-share
 ```
 
 ### Create Samba User
-
 Add your user to Samba's user database:
 ```bash
 # Add titem user to Samba
@@ -171,27 +184,19 @@ smbpasswd -a titem
 ```
 
 ### Start and Enable Samba Service
-
 ```bash
 systemctl enable --now smbd
 systemctl status smbd
 ```
 
 ### Configure Firewall for Samba (optionnal)
-
 ```bash
-# For UFW
-ufw allow from 10.0.0.0/24 to any port 139,445 proto tcp
-
-# For iptables
 iptables -A INPUT -p tcp -s 10.0.0.0/24 --dport 139 -j ACCEPT
 iptables -A INPUT -p tcp -s 10.0.0.0/24 --dport 445 -j ACCEPT
 ```
 
 ## 📱 Client Configuration
-
 ### Mounting NFS Shares on Linux
-
 ```bash
 # Create mount directory
 sudo mkdir -p /mnt/data
@@ -200,11 +205,10 @@ sudo mkdir -p /mnt/data
 sudo mount -t nfs <proxmox-ip>:/vault/data /mnt/data
 
 # Add to fstab for persistence
-echo "<proxmox-ip>:/vault/data /mnt/data nfs defaults,_netdev 0 0" | sudo tee -a /etc/fstab
+echo "<proxmox-ip>:/vault/data /mnt/data nfs rw,defaults,_netdev 0 0" | sudo tee -a /etc/fstab
 ```
 
 ### Mounting SMB Shares on Linux
-
 ```bash
 # Create mount directory
 sudo mkdir -p /mnt/data-smb
@@ -235,10 +239,10 @@ sudo mount -t cifs //<proxmox-ip>/Data /mnt/data-smb -o credentials=/root/.smbcr
 echo "//<proxmox-ip>/Data /mnt/data-smb cifs credentials=/root/.smbcredentials,uid=1000,gid=1000,dir_mode=0775,file_mode=0775,_netdev 0 0" | sudo tee -a /etc/fstab
 ```
 
+> The `Data` correspond to the name set in the `smb.conf`, here `[Data]`
+
 ## 🛠️ Troubleshooting
-
 ### Common NFS Issues
-
 1. **Permissions Issues**
    - Check the UID/GID mapping between server and client
    - Verify export options in `/etc/exports`
@@ -256,7 +260,6 @@ echo "//<proxmox-ip>/Data /mnt/data-smb cifs credentials=/root/.smbcredentials,u
      ```
 
 ### Common Samba Issues
-
 1. **Cannot Connect to Share**
    - Test connectivity with `smbclient -L <proxmox-ip> -U titem`
    - Verify Samba services are running: `systemctl status smbd nmbd`
@@ -267,67 +270,25 @@ echo "//<proxmox-ip>/Data /mnt/data-smb cifs credentials=/root/.smbcredentials,u
    - Check that user has a Samba password: `pdbedit -L`
    - Verify file permissions on the shared directory
 
-3. **Slow Performance**
-   - Try different protocol versions in your mount options:
-     ```
-     vers=3.0,iocharset=utf8,noperm
-     ```
-
-4. **File Locking Issues**
-   - Add the following to the global section of `smb.conf`:
-     ```ini
-     strict locking = no
-     oplocks = no
-     level2 oplocks = no
-     ```
-
 ## 📋 Maintenance Tasks
-
-### Checking ZFS Dataset Status
-
-```bash
-# Check dataset health
-zpool status vault
-
-# Check dataset properties
-zfs get all vault/data
-```
-
-### Creating ZFS Snapshots
-
-```bash
-# Create a snapshot
-zfs snapshot vault/data@backup-$(date +%Y%m%d)
-
-# List snapshots
-zfs list -t snapshot | grep vault/data
-
-# Roll back to a snapshot (if needed)
-zfs rollback vault/data@backup-20240310
-```
-
 ### Backing Up Samba Configuration
-
 ```bash
 # Backup Samba configuration
 cp /etc/samba/smb.conf /etc/samba/smb.conf.$(date +%Y%m%d)
 ```
 
 ### Monitoring Disk Usage
-
 ```bash
 # Check disk usage
 zfs list -o name,used,avail,refer,mountpoint vault/data
 ```
 
 ### Service Restart Commands
-
 If you need to restart services after configuration changes:
-
 ```bash
 # Restart NFS
 systemctl restart nfs-kernel-server
 
 # Restart Samba
-systemctl restart smbd nmbd
+systemctl restart smbd 
 ```

@@ -94,7 +94,7 @@ After completion, you'll have a running Nextcloud instance accessible through yo
 2. **Network connectivity issues**
    - Ensure the container is on the correct network
    - Check if ports are properly mapped
-   - Verify [Pi-hole DNS configuration](./Network-Setup#configuring-dns-for-caddy-services) if using with Tailscale
+   - Verify [Pi-hole DNS configuration](./Network-Setup) if using with Tailscale
 
 3. **Volume mount problems**
    - Verify the directory exists on the host

@@ -15,8 +15,8 @@ storage: 32GB (rootfs)
 ### Essential Configuration
 Edit your LXC config file (`/etc/pve/lxc/<lxc-id>.conf`) to include:
 ```conf
-mp0: vault:subvol-100-disk-0,mp=/data
-mp1: config:subvol-100-disk-0,mp=/config
+mp0: /vault/db,mp=/data,size=15000G
+mp1: /config/config,mp=/config,size=256G
 
 # Enable hardware acceleration for Intel QuickSync
 lxc.cgroup2.devices.allow: c 226:* rwm
@@ -25,7 +25,9 @@ lxc.mount.entry: /dev/dri dev/dri none bind,optional,create=dir
 lxc.mount.entry: /dev/fb0 dev/fb0 none bind,optional,create=file
 ```
 
-> ⚠️ **Important**: Direct ZFS dataset mounting is strongly recommended over SMB shares to avoid permission issues with the PostgreSQL database.
+> **Important**: Direct ZFS dataset mounting is strongly recommended over SMB shares to avoid permission issues with the PostgreSQL database.
+> Or you can use NFS shares with `chown 101000:101000` to get a `chown 1000:1000` on the LXC and set `user: 1000:1000` in the `docker-compose.yml`
+> More info in the [Files Sharing section](./Files-Sharing) or [LXC Setup section](./LXC-Setup).
 
 ## 📋 Prerequisites
 ### Inside the Container
@@ -45,6 +47,11 @@ mkdir -p /data/immich/postgres
 # For machine learning cache on local storage
 mkdir -p /var/lib/immich/ml-cache
 ```
+
+> PostgreSQL is really annoying with permissions. What you need to do is change ownership on the proxmox host to <user-id>+100000.  
+> So for example, if your user have `uid=1000` you need to set ownership to `101000` on the proxmox host, it will become `1000` on the LXC.  
+> And finally add `user: 1000:1000` for both the `database` and `immich-server`.
+> More info in the [Files Sharing section](./Files-Sharing) or [LXC Setup section](./LXC-Setup).
 
 ### 🐳 Docker Key `.env` variables
 ```
@@ -119,10 +126,3 @@ MACHINE_LEARNING_ENABLED=false
 # Restart the container
 docker-compose restart immich-machine-learning
 ```
-
-## 🔄 Backup Recommendations
-Include these directories in your [Backup Strategy](./Backup-Strategy):
-- `/data/immich/postgres`: PostgreSQL database
-- `/data/immich/library`: Media files (consider separate backup schedule for large libraries)
-
-The ML cache (`/var/lib/immich/ml-cache`) doesn't need to be backed up as it can be regenerated.
